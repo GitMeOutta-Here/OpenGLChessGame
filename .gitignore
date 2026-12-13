@@ -2,3 +2,4 @@ out/
 .vs/
 *.exe
 x64/
+build-linux/

@@ -5,8 +5,12 @@
 #include <algorithm>
 #include <iostream>
 #include <bitset>
-#include <intrin.h>
+#include <cstdint>
 #include "magicBitBoards.h"
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
 
 enum class pieces : uint8_t {
 	NONE = 0,
@@ -214,7 +218,13 @@ public:
 		}
 		if (at(fromCol, fromRow).currPiece == pieces::KING) return !isSquareAttacked(occ, enemyOcc, toCol, toRow, opp);
 		unsigned long idx = 0;
+		#if defined(_MSC_VER)
 		_BitScanForward64(&idx, (BitBoards[pieceToBBIndex(pieces::KING)] & BitBoards[colorToBBIndex(at(fromCol, fromRow).currColor)]));
+		#elif defined(__GNUC__) || defined(__clang__)
+		idx = static_cast<unsigned long>(__builtin_ctzll((BitBoards[pieceToBBIndex(pieces::KING)] & BitBoards[colorToBBIndex(at(fromCol, fromRow).currColor)])));
+		#else 
+			#error "Unsupported Compiler"
+		#endif
 		return !isSquareAttacked(occ, enemyOcc, idx % 8, idx / 8, opp);
 	}
 	// --------------------------------------------------------------------------------------------
@@ -361,7 +371,13 @@ public:
 	bool isInCheck(const colors& side) const {
 		colors opp = ((side == colors::WHITE) ? colors::BLACK : colors::WHITE);
 		unsigned long idx = 0;
+		#if defined(_MSC_VER)
 		_BitScanForward64(&idx, (BitBoards[6] & BitBoards[colorToBBIndex(side)]));
+		#elif defined(__GNUC__) || defined(__clang__)
+		idx = static_cast<unsigned long>(__builtin_ctzll((BitBoards[6] & BitBoards[colorToBBIndex(side)])));
+		#else 
+			#error "Unsupported Compiler"
+		#endif
 		return isSquareAttacked((BitBoards[0] | BitBoards[1]), BitBoards[colorToBBIndex(opp)], idx % 8, idx / 8, opp);
 	}
 	// --------------------------------------------------------------------------------------------
@@ -396,11 +412,20 @@ public:
 			};
 
 		auto addAttSquares = [&](uint64_t attSquares) {
-			unsigned long count = 0;
+			
 			while (attSquares != 0) {
+				unsigned long count = 0;
+				#if defined(_MSC_VER)
 				_BitScanForward64(&count, attSquares);
 				add(count % 8, count / 8);
 				attSquares &= (attSquares - 1);
+				#elif defined(__GNUC__) || defined(__clang__)
+				count = static_cast<unsigned long>(__builtin_ctzll(attSquares));
+				add(count % 8, count / 8);
+				attSquares &= (attSquares - 1);
+				#else 
+					#error "Unsupported Compiler"
+				#endif
 			}
 		};
 
