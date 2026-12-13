@@ -1,6 +1,6 @@
 # OpenGL Chess
 
-A two-player chess game written in C++17 with modern OpenGL (4.4 core profile), GLFW, GLM and stb_image. Pieces are moved by dragging them with the mouse or by clicking. All of the user interface (status message, **Play Again** button, captured-piece trays, legal-move dots and the promotion panel) is drawn with OpenGL textures; there is no UI library.
+A one-player (& one bot) chess game written in C++17 with modern OpenGL (4.4 core profile), GLFW, GLM and stb_image. Pieces are moved by dragging them with the mouse or by clicking. All of the user interface (status message, **Play Again** button, captured-piece trays, legal-move dots and the promotion panel) is drawn with OpenGL textures; there is no UI library.
 
 The project builds on Windows (Visual Studio + CMake) from the `main` branch. A `Linux` branch exists but is out of date (see [Building on Linux](#building-on-linux-fedora-43)).
 

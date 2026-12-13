@@ -1,15 +1,24 @@
 cmake_minimum_required(VERSION 4.0)
-project(OpenGL LANGUAGES C CXX)
+project(OpenGLChessGame LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_executable(Perft 
+    "src/perftMain.cpp")
+
+add_executable(MagicTest 
+    "src/magicTestMain.cpp"
+    "src/MagicBitBoards.h")
 
 add_executable(OpenGLChessGame
     "src/main.cpp"
     "Dependencies/glad/src/glad.c"
     "src/shader.h"
     "Dependencies/stb/stb_image.cpp"
-    "src/ChessLogic.h" "src/testing.cpp" )
+    "src/ChessBoard.h"    
+    "src/OpeningBook.h"
+    "src/app.rc" "src/MagicBitBoards.h")
 
 if(MSVC)
     target_link_options(OpenGLChessGame PRIVATE
@@ -23,6 +32,8 @@ if(MSVC)
         MSVC_RUNTIME_LIBRARY "$<IF:$<CONFIG:Debug>,MultiThreadedDebugDLL,MultiThreaded>"
     )
 endif()
+
+target_include_directories(Perft PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 # Dependencies/glad/glad.h        -> #include <glad/glad.h>
 # Dependencies/KHR/khrplatform.h  -> #include <KHR/khrplatform.h>
@@ -74,6 +85,12 @@ add_custom_command(TARGET OpenGLChessGame POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/src/Icons
         $<TARGET_FILE_DIR:OpenGLChessGame>/Icons
+)
+
+add_custom_command(TARGET OpenGLChessGame POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/src/DifficultyLevels
+        $<TARGET_FILE_DIR:OpenGLChessGame>/DifficultyLevels
 )
 
 set_target_properties(OpenGLChessGame PROPERTIES
