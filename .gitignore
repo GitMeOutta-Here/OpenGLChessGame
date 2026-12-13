@@ -3,3 +3,4 @@ out/
 *.exe
 x64/
 build-linux/
+CLAUDE.md
