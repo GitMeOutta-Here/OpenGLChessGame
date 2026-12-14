@@ -118,11 +118,11 @@ uint64_t find_magic(int sq, int m, int bishop) {
   n = count_1s(mask);
 
   for(i = 0; i < (1 << n); i++) {
-    b[i] = index_to_uint64_t(i, n, mask);
+    b[i] = index_to_uint64(i, n, mask);
     a[i] = bishop? batt(sq, b[i]) : ratt(sq, b[i]);
   }
   for(k = 0; k < 100000000; k++) {
-    magic = random_uint64_t_fewbits();
+    magic = random_uint64_fewbits();
     if(count_1s((mask * magic) & 0xFF00000000000000ULL) < 6) continue;
     for(i = 0; i < 4096; i++) used[i] = 0ULL;
     for(i = 0, fail = 0; !fail && i < (1 << n); i++) {
