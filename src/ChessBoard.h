@@ -68,8 +68,8 @@ public:
 
 	bool promotionPending = false;
 
-	// moveCount for full moves, halfMoveCount for 50-move rule
-	int moveCount = 0;
+	// moveCount for full moves (counts total moves), halfMoveCount for 50-move rule (resets on pawn move/capture)
+	int moveCount = 2;
 	int halfMoveCount = 0;
 
 	bool wKingMoved = false, bKingMoved = false;
@@ -279,6 +279,9 @@ public:
 	bool movePiece(int fromCol, int fromRow, int toCol, int toRow, Piece* capturedOut = nullptr) {
 		if (!isMoveAllowed(fromCol, fromRow, toCol, toRow)) return false;
 
+		moveCount++;
+		halfMoveCount++;
+
 		bool enPassanted = at(fromCol, fromRow).currPiece == pieces::PAWN 
 						  && (std::abs(toCol - fromCol) == 1) 
 						  && (at(toCol, toRow).isEmpty());
@@ -348,8 +351,6 @@ public:
 		}
 
 		updateGameState();
-		moveCount++;
-		halfMoveCount++;
 		return true;
 
 	}
@@ -543,14 +544,10 @@ public:
 	}
 	// ********************************************************************************************
 	// --------------------------------------------------------------------------------------------
-	// Returns true if only two kings are left on the board (Stalemate)
+	// Returns true if only two kings are left on the board (Draw)
 	bool justTwoKings() {
-		for (int r = 0; r < 8; r++) {
-			for (int c = 0; c < 8; c++) {
-				if (at(c, r).currPiece != pieces::KING && at(c, r).currPiece != pieces::NONE) return false;
-			}
-		}
-		return true;
+		uint64_t kings = BitBoards[colorToBBIndex(colors::WHITE)] & BitBoards[colorToBBIndex(colors::BLACK)] ^ BitBoards[6];
+		return (kings == 0) ? true : false;
 	}
 	// --------------------------------------------------------------------------------------------
 	// --------------------------------------------------------------------------------------------
@@ -638,15 +635,20 @@ public:
 	// --------------------------------------------------------------------------------------------
 	// --------------------------------------------------------------------------------------------
 	void updateGameState() {
-		if (halfMoveCount == 50) currentGameState = states::DRAW; gameOver = true; return;
 		bool inCheck = isInCheck(sideToMove);
 		if (!hasAnyLegalMove()) {
 			currentGameState = inCheck ? states::CHECKMATE : states::DRAW;
 			gameOver = true;
+			return;
 		}
 		else {
 			currentGameState = inCheck ? states::CHECK : states::NORMAL;
 			gameOver = false;
+		}
+		if (halfMoveCount >= 100) { // 50-move rule
+			currentGameState = states::DRAW;
+			gameOver = true; 
+			return; 
 		}
 		if (justTwoKings()) {
 			currentGameState = states::DRAW;
@@ -714,6 +716,10 @@ public:
 	}
 	// --------------------------------------------------------------------------------------------
 	// --------------------------------------------------------------------------------------------
+	static std::string squareName(int sq) {
+		return { char('a' + sq % 8), char('1' + sq / 8) };
+	}
+
 	const void FENdecoder(std::string FEN) {
 		int i = 0;
 		wipeBitBoards();

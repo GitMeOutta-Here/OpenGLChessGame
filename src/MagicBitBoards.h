@@ -16,7 +16,7 @@ class MagicBitBoards {
 
 	// ###########################M###A####A#####A##G########I########C#################################################################################################################
 	// Magic numbers for calculating address (TOTAL SIZE OF MAGICS & MAGICNUMS) == 128-64bit Unsigned Ints + 4.096Kb(Magic structs) = 5.120Kb vs. 861.184Kb --> Roughly 0.48% the size!
-	// (This is ~6-15x faster than my previous lookup method for any legal position for a rook, queen, or bishop.) It should help a lot in allowing the bot to search deeper.
+	// (This is ~8-15x faster than my previous lookup method for any legal position for a rook, queen, or bishop.) It should help a lot in allowing the bot to search deeper.
 
 	static constexpr uint64_t RMagicNums[64] = {
 		0x8a80019040008020ULL,0xc0002000c01000ULL,  0x1280200280081000ULL,0x2080100204080080ULL,0x1200082010040200ULL,0x2900082300063c00ULL,0x280020008800100ULL, 0x4200010400304082ULL,
