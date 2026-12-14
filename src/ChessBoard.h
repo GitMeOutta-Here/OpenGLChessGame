@@ -31,7 +31,7 @@ enum class states : uint8_t {
 	NORMAL = 0,
 	CHECK = 1,
 	CHECKMATE = 2,
-	STALEMATE = 3
+	DRAW = 3
 };
 
 
@@ -68,7 +68,9 @@ public:
 
 	bool promotionPending = false;
 
+	// moveCount for full moves, halfMoveCount for 50-move rule
 	int moveCount = 0;
+	int halfMoveCount = 0;
 
 	bool wKingMoved = false, bKingMoved = false;
 	bool wRook0Moved = false, wRook7Moved = false;
@@ -284,6 +286,7 @@ public:
 		enPassantCol = -1;
 		enPassantRow = -1;
 
+		if (at(fromCol, fromRow).currPiece == pieces::PAWN) halfMoveCount = 0;
 
 		if (at(fromCol, fromRow).currPiece == pieces::PAWN && std::abs(fromRow - toRow) == 2) {
 			enPassantCol = (fromCol + toCol) / 2;
@@ -295,6 +298,7 @@ public:
 		if (target.currPiece != pieces::NONE) {
 			BitBoards[pieceToBBIndex(at(toCol, toRow).currPiece)] ^= (1ULL << index(toCol, toRow));
 			BitBoards[colorToBBIndex(at(toCol, toRow).currColor)] ^= (1ULL << index(toCol, toRow));
+			halfMoveCount = 0;
 		}
 
 		updateRookFlags(fromCol, fromRow);
@@ -340,10 +344,12 @@ public:
 			promotionPending = true;
 			promoCol = toCol;
 			promoRow = toRow;
+			halfMoveCount = 0;
 		}
 
 		updateGameState();
 		moveCount++;
+		halfMoveCount++;
 		return true;
 
 	}
@@ -632,9 +638,10 @@ public:
 	// --------------------------------------------------------------------------------------------
 	// --------------------------------------------------------------------------------------------
 	void updateGameState() {
+		if (halfMoveCount == 50) currentGameState = states::DRAW; gameOver = true; return;
 		bool inCheck = isInCheck(sideToMove);
 		if (!hasAnyLegalMove()) {
-			currentGameState = inCheck ? states::CHECKMATE : states::STALEMATE;
+			currentGameState = inCheck ? states::CHECKMATE : states::DRAW;
 			gameOver = true;
 		}
 		else {
@@ -642,7 +649,7 @@ public:
 			gameOver = false;
 		}
 		if (justTwoKings()) {
-			currentGameState = states::STALEMATE;
+			currentGameState = states::DRAW;
 			gameOver = true;
 		}
 	}
@@ -687,7 +694,7 @@ public:
 	// --------------------------------------------------------------------------------------------
 	// --------------------------------------------------------------------------------------------
 	int stateToIndex() const {
-		if (currentGameState == states::STALEMATE) return 6;
+		if (currentGameState == states::DRAW) return 6;
 
 		int side = (sideToMove == colors::BLACK) ? 1 : 0;
 		int state = (currentGameState == states::CHECK) ? 2
